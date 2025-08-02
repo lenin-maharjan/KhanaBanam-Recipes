@@ -343,6 +343,8 @@ class FavoriteRecipeViewSet(viewsets.ModelViewSet):
     ordering = ['-created_at']
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return FavoriteRecipe.objects.none()
         return FavoriteRecipe.objects.filter(user=self.request.user).select_related('recipe', 'recipe__mood')
 
 class CookedRecipeHistoryViewSet(viewsets.ModelViewSet):
@@ -353,6 +355,8 @@ class CookedRecipeHistoryViewSet(viewsets.ModelViewSet):
     ordering = ['-cooked_at']
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return CookedRecipeHistory.objects.none()
         return CookedRecipeHistory.objects.filter(user=self.request.user).select_related('recipe', 'recipe__mood')
 
     def perform_create(self, serializer):
@@ -366,6 +370,8 @@ class IngredientInputViewSet(viewsets.ModelViewSet):
     ordering = ['-created_at']
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return IngredientInput.objects.none()
         return IngredientInput.objects.filter(user=self.request.user)
 
     def perform_create(self, serializer):

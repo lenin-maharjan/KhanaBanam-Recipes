@@ -31,6 +31,8 @@ class InventoryItemViewSet(viewsets.ModelViewSet):
     ordering = ['expiration_date', 'item_name']
     
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return InventoryItem.objects.none()
         return InventoryItem.objects.filter(user=self.request.user)
     
     def get_serializer_class(self):
@@ -115,6 +117,8 @@ class InventoryCategoryViewSet(viewsets.ReadOnlyModelViewSet):
     ordering = ['category']
     
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return InventoryItem.objects.none()
         # This is a custom queryset that aggregates category data
         categories = InventoryItem.objects.filter(
             user=self.request.user,
@@ -129,6 +133,7 @@ class InventoryCategoryViewSet(viewsets.ReadOnlyModelViewSet):
 
 class ExpiringItemsView(generics.GenericAPIView):
     """Get expiring and expired items"""
+    serializer_class = InventoryItemSerializer
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
@@ -161,6 +166,7 @@ class ExpiringItemsView(generics.GenericAPIView):
 
 class InventoryStatisticsView(generics.GenericAPIView):
     """Get inventory statistics"""
+    serializer_class = InventoryItemSerializer
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
@@ -217,6 +223,7 @@ class InventoryStatisticsView(generics.GenericAPIView):
 
 class InventorySearchView(generics.GenericAPIView):
     """Search inventory items"""
+    serializer_class = InventoryItemSerializer
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
@@ -283,6 +290,7 @@ class InventorySearchView(generics.GenericAPIView):
 
 class InventoryExportView(generics.GenericAPIView):
     """Export inventory data"""
+    serializer_class = InventoryItemSerializer
     permission_classes = [IsAuthenticated]
     
     def get(self, request):

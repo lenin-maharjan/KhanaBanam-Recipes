@@ -499,6 +499,8 @@ class UserActivityViewSet(viewsets.ReadOnlyModelViewSet):
     ordering = ['-created_at']
     
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return UserActivity.objects.none()
         return UserActivity.objects.filter(user=self.request.user)
     
     @action(detail=False, methods=['get'])
@@ -561,6 +563,8 @@ class UserAchievementViewSet(viewsets.ReadOnlyModelViewSet):
     ordering = ['-unlocked_at']
     
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return UserAchievement.objects.none()
         return UserAchievement.objects.filter(user=self.request.user)
     
     @action(detail=False, methods=['get'])

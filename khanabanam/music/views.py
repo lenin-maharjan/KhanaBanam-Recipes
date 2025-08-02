@@ -174,6 +174,8 @@ class MusicPlaylistViewSet(viewsets.ModelViewSet):
     ordering = ['-created_at']
     
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return MusicPlaylist.objects.none()
         return MusicPlaylist.objects.filter(
             Q(user=self.request.user) | Q(is_public=True)
         )
@@ -321,11 +323,14 @@ class MusicRecommendationViewSet(viewsets.ReadOnlyModelViewSet):
     ordering = ['-confidence_score']
     
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return MusicRecommendation.objects.none()
         return MusicRecommendation.objects.filter(user=self.request.user)
 
 
 class MusicSearchView(generics.GenericAPIView):
     """Search music tracks"""
+    serializer_class = MusicTrackSerializer
     permission_classes = [AllowAny]
     
     def get(self, request):
@@ -388,6 +393,7 @@ class MusicSearchView(generics.GenericAPIView):
 
 class MusicGenreView(generics.GenericAPIView):
     """Get all music genres"""
+    serializer_class = MusicGenreSerializer
     permission_classes = [AllowAny]
     
     def get(self, request):
@@ -413,6 +419,7 @@ class MusicGenreView(generics.GenericAPIView):
 
 class MusicFavoritesView(generics.GenericAPIView):
     """Get user's favorite tracks"""
+    serializer_class = MusicTrackSerializer
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
@@ -441,6 +448,7 @@ class MusicFavoritesView(generics.GenericAPIView):
 
 class MusicRecentView(generics.GenericAPIView):
     """Get user's recently played tracks"""
+    serializer_class = MusicTrackSerializer
     permission_classes = [IsAuthenticated]
     
     def get(self, request):

@@ -120,13 +120,8 @@ class FavoriteRecipeSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = FavoriteRecipe
-        fields = ['id', 'recipe', 'user', 'created_at', 'notes']
+        fields = ['id', 'recipe', 'user', 'created_at']
         read_only_fields = ['id', 'created_at']
-
-    def validate_notes(self, value):
-        if value and len(value) > 1000:
-            raise serializers.ValidationError("Notes cannot exceed 1000 characters")
-        return value
 
 class CookedRecipeHistorySerializer(serializers.ModelSerializer):
     recipe = RecipeSerializer(read_only=True)
@@ -137,7 +132,7 @@ class CookedRecipeHistorySerializer(serializers.ModelSerializer):
         model = CookedRecipeHistory
         fields = [
             'id', 'recipe', 'user', 'cooked_at', 'rating', 'notes', 
-            'modifications'
+            'modifications', 'cooking_time_display'
         ]
         read_only_fields = ['id', 'cooked_at']
 

@@ -31,6 +31,8 @@ class MoodViewSet(viewsets.ModelViewSet):
     ordering = ['-created_at']
     
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Mood.objects.none()
         return Mood.objects.filter(user=self.request.user)
     
     def perform_create(self, serializer):
@@ -85,6 +87,8 @@ class MoodRecommendationViewSet(viewsets.ReadOnlyModelViewSet):
     ordering = ['-confidence_score']
     
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return MoodRecommendation.objects.none()
         return MoodRecommendation.objects.filter(mood__user=self.request.user)
 
 
@@ -98,6 +102,8 @@ class MoodPatternViewSet(viewsets.ReadOnlyModelViewSet):
     ordering = ['-frequency']
     
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return MoodPattern.objects.none()
         return MoodPattern.objects.filter(user=self.request.user)
 
 
@@ -145,6 +151,7 @@ class MoodLogView(generics.CreateAPIView):
 
 class MoodHistoryView(generics.GenericAPIView):
     """Get mood history with filters"""
+    serializer_class = MoodSerializer
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
@@ -193,6 +200,7 @@ class MoodHistoryView(generics.GenericAPIView):
 
 class MoodAnalyticsView(generics.GenericAPIView):
     """Get mood analytics and statistics"""
+    serializer_class = MoodSerializer
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
@@ -263,6 +271,7 @@ class MoodAnalyticsView(generics.GenericAPIView):
 
 class MoodBasedRecommendationsView(generics.GenericAPIView):
     """Get mood-based recipe recommendations"""
+    serializer_class = MoodSerializer
     permission_classes = [IsAuthenticated]
     
     def get(self, request):

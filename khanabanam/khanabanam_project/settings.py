@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     'django_filters',
     'corsheaders',
     'django_extensions',
+    'drf_yasg',
     'core',
     'recipes',
     'users',

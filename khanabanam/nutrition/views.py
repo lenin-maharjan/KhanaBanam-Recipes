@@ -30,6 +30,8 @@ class NutritionLogViewSet(viewsets.ModelViewSet):
     ordering = ['-created_at']
     
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return NutritionEntry.objects.none()
         return NutritionEntry.objects.filter(meal_log__user=self.request.user)
     
     def perform_create(self, serializer):
@@ -54,6 +56,8 @@ class NutritionGoalViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return DailyNutritionGoal.objects.none()
         return DailyNutritionGoal.objects.filter(user=self.request.user)
     
     def perform_create(self, serializer):
@@ -67,6 +71,7 @@ class NutritionGoalViewSet(viewsets.ModelViewSet):
 
 class DailyNutritionView(generics.GenericAPIView):
     """Get daily nutrition summary"""
+    serializer_class = NutritionEntrySerializer
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
@@ -161,6 +166,7 @@ class DailyNutritionView(generics.GenericAPIView):
 
 class WeeklyNutritionView(generics.GenericAPIView):
     """Get weekly nutrition overview"""
+    serializer_class = NutritionEntrySerializer
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
@@ -263,6 +269,7 @@ class WeeklyNutritionView(generics.GenericAPIView):
 
 class MonthlyNutritionView(generics.GenericAPIView):
     """Get monthly nutrition overview"""
+    serializer_class = NutritionEntrySerializer
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
@@ -353,6 +360,7 @@ class MonthlyNutritionView(generics.GenericAPIView):
 
 class NutritionAnalyticsView(generics.GenericAPIView):
     """Get nutrition analytics"""
+    serializer_class = NutritionEntrySerializer
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
@@ -410,6 +418,7 @@ class NutritionAnalyticsView(generics.GenericAPIView):
 
 class NutritionRecommendationsView(generics.GenericAPIView):
     """Get nutrition recommendations"""
+    serializer_class = NutritionEntrySerializer
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
