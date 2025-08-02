@@ -1,0 +1,31 @@
+# Core Django
+Django==4.2.7
+djangorestframework==3.14.0
+djangorestframework-simplejwt[blacklist]==5.3.1
+
+# API and Filtering
+django-filter==23.3
+django-cors-headers==4.3.1
+
+# HTTP Requests
+requests==2.31.0
+
+# Environment and Configuration
+python-decouple==3.8
+django-extensions==3.2.3
+
+# Development Tools
+django-debug-toolbar==4.2.0
+
+# Image Processing (for recipe images) - Updated to newer version with pre-compiled wheels
+Pillow==10.1.0
+
+# Testing
+pytest==7.4.2
+pytest-django==4.7.0
+factory-boy==3.3.0
+
+# Code Quality
+black==23.9.1
+flake8==6.1.0
+isort==5.12.0 

@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}KhanaBanam - Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <h1 class="hero-title">
+                        Cook According to Your Mood
+                    </h1>
+                    <p class="hero-subtitle">
+                        Discover delicious recipes that match your current mood. Whether you're happy, sad, tired, or excited, 
+                        we have the perfect recipe for you.
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="{% url 'recipes' %}" class="hero-btn hero-btn-primary">
+                            <i class="fas fa-utensils"></i>
+                            Browse Recipes
+                        </a>
+                        <a href="{% url 'mood_tracker' %}" class="hero-btn hero-btn-secondary">
+                            <i class="fas fa-heart"></i>
+                            Track Your Mood
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image-container text-center">
+                    <div class="hero-placeholder">
+                        <i class="fas fa-utensils fa-5x mb-3"></i>
+                        <h3>Delicious Recipes Await</h3>
+                        <p class="mb-0">Start your culinary journey today</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Mood Categories -->
+<section class="mood-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">How are you feeling today?</h2>
+            <p class="text-muted">Choose your mood and discover recipes that match</p>
+        </div>
+        
+        <div class="mood-grid">
+            {% for mood in moods %}
+            <div class="mood-card" data-mood="{{ mood.name|lower }}" onclick="window.location.href='{% url 'recipes' %}?mood={{ mood.name|lower }}'">
+                <div class="mood-icon">
+                    <i class="fas fa-{{ mood.icon }}"></i>
+                </div>
+                <h5 class="mood-title">{{ mood.name }}</h5>
+                <p class="mood-description">{{ mood.description }}</p>
+            </div>
+            {% empty %}
+            <div class="text-center w-100">
+                <p class="text-muted">No mood categories available yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Recipes -->
+<section class="recipe-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Featured Recipes</h2>
+            <p class="text-muted">Handpicked recipes for you</p>
+        </div>
+        
+        <div id="featuredRecipes" class="recipe-grid">
+            <!-- Recipes will be loaded here by JavaScript -->
+        </div>
+    </div>
+</section>
+
+<!-- Quick Actions -->
+<section class="quick-actions">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Quick Actions</h2>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h5 class="action-title">Find Recipes</h5>
+                    <p class="action-description">Search for recipes by ingredients, mood, or cooking time.</p>
+                    <a href="{% url 'recipes' %}" class="btn btn-primary">Search Now</a>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-music"></i>
+                    </div>
+                    <h5 class="action-title">Music Playlists</h5>
+                    <p class="action-description">Listen to curated music playlists while cooking.</p>
+                    <a href="{% url 'music' %}" class="btn btn-success">Listen Now</a>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h5 class="action-title">Track Progress</h5>
+                    <p class="action-description">Monitor your cooking journey and mood patterns.</p>
+                    <a href="{% url 'profile' %}" class="btn btn-warning">View Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize featured recipes display
+    document.addEventListener('DOMContentLoaded', function() {
+        const featuredRecipes = new RecipeDisplay('featuredRecipes', {
+            itemsPerPage: 6,
+            showPagination: false,
+            showFilters: false,
+            autoLoad: true
+        });
+        
+        // Load featured recipes
+        featuredRecipes.setFilters({ is_featured: true });
+    });
+</script>
+{% endblock %} 

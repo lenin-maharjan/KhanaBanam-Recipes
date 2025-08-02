@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}QuickPlate - KhanaBanam{% endblock %}
+
+{% block extra_css %}
+<style>
+    .quickplate-card {
+        transition: all 0.3s ease;
+        border-radius: 15px;
+        cursor: pointer;
+    }
+    
+    .quickplate-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    }
+    
+    .ingredient-tag {
+        display: inline-block;
+        background: #e9ecef;
+        padding: 4px 8px;
+        border-radius: 12px;
+        margin: 2px;
+        font-size: 0.8rem;
+    }
+    
+    .ingredient-input {
+        border: 2px dashed #dee2e6;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    
+    .ingredient-input:hover {
+        border-color: #007bff;
+        background-color: #f8f9fa;
+    }
+    
+    .recipe-suggestion {
+        border-left: 4px solid #28a745;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="text-center mb-5">
+                <h1 class="display-4 fw-bold text-primary mb-3">
+                    <i class="fas fa-magic me-3"></i>QuickPlate
+                </h1>
+                <p class="lead text-muted">
+                    Tell us what ingredients you have, and we'll suggest delicious recipes you can make right now!
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ingredient Input Section -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto">
+            <div class="card quickplate-card">
+                <div class="card-body">
+                    <h4 class="card-title text-center mb-4">
+                        <i class="fas fa-utensils me-2"></i>What's in your kitchen?
+                    </h4>
+                    
+                    <div class="ingredient-input mb-4" id="ingredientInputArea">
+                        <div class="mb-3">
+                            <i class="fas fa-plus-circle fa-3x text-muted mb-3"></i>
+                            <h5>Add Your Ingredients</h5>
+                            <p class="text-muted">Type your ingredients separated by commas</p>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-8 mx-auto">
+                                <div class="input-group">
+                                    <input type="text" class="form-control form-control-lg" 
+                                           id="ingredientInput" 
+                                           placeholder="e.g., chicken, rice, tomatoes, onions, garlic..."
+                                           autocomplete="off">
+                                    <button class="btn btn-primary btn-lg" type="button" id="addIngredientBtn">
+                                        <i class="fas fa-plus me-2"></i>Add
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selected Ingredients -->
+                    <div id="selectedIngredients" class="mb-4" style="display: none;">
+                        <h6 class="mb-3">Your Ingredients:</h6>
+                        <div id="ingredientTags" class="mb-3">
+                            <!-- Ingredient tags will be added here -->
+                        </div>
+                        <button class="btn btn-outline-danger btn-sm" id="clearIngredients">
+                            <i class="fas fa-trash me-2"></i>Clear All
+                        </button>
+                    </div>
+
+                    <!-- Quick Add Buttons -->
+                    <div class="mb-4">
+                        <h6 class="mb-3">Quick Add Common Ingredients:</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-outline-secondary btn-sm quick-add-btn" data-ingredient="chicken">Chicken</button>
+                            <button class="btn btn-outline-secondary btn-sm quick-add-btn" data-ingredient="rice">Rice</button>
+                            <button class="btn btn-outline-secondary btn-sm quick-add-btn" data-ingredient="tomatoes">Tomatoes</button>
+                            <button class="btn btn-outline-secondary btn-sm quick-add-btn" data-ingredient="onions">Onions</button>
+                            <button class="btn btn-outline-secondary btn-sm quick-add-btn" data-ingredient="garlic">Garlic</button>
+                            <button class="btn btn-outline-secondary btn-sm quick-add-btn" data-ingredient="eggs">Eggs</button>
+                            <button class="btn btn-outline-secondary btn-sm quick-add-btn" data-ingredient="pasta">Pasta</button>
+                            <button class="btn btn-outline-secondary btn-sm quick-add-btn" data-ingredient="cheese">Cheese</button>
+                            <button class="btn btn-outline-secondary btn-sm quick-add-btn" data-ingredient="potatoes">Potatoes</button>
+                            <button class="btn btn-outline-secondary btn-sm quick-add-btn" data-ingredient="spinach">Spinach</button>
+                        </div>
+                    </div>
+
+                    <!-- Find Recipes Button -->
+                    <div class="text-center">
+                        <button class="btn btn-primary btn-lg" id="findRecipesBtn" disabled>
+                            <i class="fas fa-search me-2"></i>Find Recipes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recipe Suggestions -->
+    <div class="row" id="recipeSuggestions" style="display: none;">
+        <div class="col-12">
+            <h3 class="text-center mb-4">
+                <i class="fas fa-lightbulb me-2"></i>Recipe Suggestions
+            </h3>
+            
+            <!-- Loading State -->
+            <div id="loadingRecipes" class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-3 text-muted">Finding the perfect recipes for your ingredients...</p>
+            </div>
+
+            <!-- Recipe Results -->
+            <div id="recipeResults" class="row g-4">
+                <!-- Recipe cards will be loaded here -->
+            </div>
+
+            <!-- No Results -->
+            <div id="noResults" class="text-center py-5" style="display: none;">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h4>No recipes found</h4>
+                <p class="text-muted">Try adding more ingredients or different combinations.</p>
+                <button class="btn btn-outline-primary" id="tryDifferentIngredients">
+                    <i class="fas fa-edit me-2"></i>Try Different Ingredients
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popular Combinations -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card quickplate-card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-star me-2"></i>Popular Ingredient Combinations
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="recipe-suggestion p-3 rounded">
+                                <h6>Quick Pasta</h6>
+                                <p class="text-muted small mb-2">pasta, tomatoes, garlic, basil</p>
+                                <button class="btn btn-sm btn-outline-primary quick-combo-btn" 
+                                        data-ingredients="pasta,tomatoes,garlic,basil">
+                                    Use This Combo
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="recipe-suggestion p-3 rounded">
+                                <h6>Stir Fry</h6>
+                                <p class="text-muted small mb-2">chicken, rice, vegetables, soy sauce</p>
+                                <button class="btn btn-sm btn-outline-primary quick-combo-btn" 
+                                        data-ingredients="chicken,rice,vegetables,soy sauce">
+                                    Use This Combo
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="recipe-suggestion p-3 rounded">
+                                <h6>Breakfast Bowl</h6>
+                                <p class="text-muted small mb-2">eggs, potatoes, cheese, onions</p>
+                                <button class="btn btn-sm btn-outline-primary quick-combo-btn" 
+                                        data-ingredients="eggs,potatoes,cheese,onions">
+                                    Use This Combo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let selectedIngredients = [];
+    
+    // QuickPlate functionality will be implemented here
+    console.log('QuickPlate page loaded');
+    
+    // Event listeners
+    document.getElementById('addIngredientBtn').addEventListener('click', addIngredient);
+    document.getElementById('ingredientInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            addIngredient();
+        }
+    });
+    document.getElementById('findRecipesBtn').addEventListener('click', findRecipes);
+    document.getElementById('clearIngredients').addEventListener('click', clearIngredients);
+    document.getElementById('tryDifferentIngredients').addEventListener('click', resetForm);
+    
+    // Quick add buttons
+    document.querySelectorAll('.quick-add-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const ingredient = this.dataset.ingredient;
+            if (!selectedIngredients.includes(ingredient)) {
+                selectedIngredients.push(ingredient);
+                updateIngredientDisplay();
+            }
+        });
+    });
+    
+    // Quick combo buttons
+    document.querySelectorAll('.quick-combo-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const ingredients = this.dataset.ingredients.split(',');
+            selectedIngredients = ingredients;
+            updateIngredientDisplay();
+        });
+    });
+});
+
+function addIngredient() {
+    const input = document.getElementById('ingredientInput');
+    const ingredient = input.value.trim().toLowerCase();
+    
+    if (ingredient && !selectedIngredients.includes(ingredient)) {
+        selectedIngredients.push(ingredient);
+        updateIngredientDisplay();
+        input.value = '';
+    }
+}
+
+function updateIngredientDisplay() {
+    const container = document.getElementById('ingredientTags');
+    const selectedDiv = document.getElementById('selectedIngredients');
+    const findBtn = document.getElementById('findRecipesBtn');
+    
+    if (selectedIngredients.length > 0) {
+        selectedDiv.style.display = 'block';
+        container.innerHTML = '';
+        
+        selectedIngredients.forEach(ingredient => {
+            const tag = document.createElement('span');
+            tag.className = 'ingredient-tag';
+            tag.innerHTML = `
+                ${ingredient}
+                <i class="fas fa-times ms-2" onclick="removeIngredient('${ingredient}')" style="cursor: pointer;"></i>
+            `;
+            container.appendChild(tag);
+        });
+        
+        findBtn.disabled = false;
+    } else {
+        selectedDiv.style.display = 'none';
+        findBtn.disabled = true;
+    }
+}
+
+function removeIngredient(ingredient) {
+    selectedIngredients = selectedIngredients.filter(item => item !== ingredient);
+    updateIngredientDisplay();
+}
+
+function clearIngredients() {
+    selectedIngredients = [];
+    updateIngredientDisplay();
+}
+
+function findRecipes() {
+    if (selectedIngredients.length === 0) return;
+    
+    // Show loading state
+    document.getElementById('recipeSuggestions').style.display = 'block';
+    document.getElementById('loadingRecipes').style.display = 'block';
+    document.getElementById('recipeResults').style.display = 'none';
+    document.getElementById('noResults').style.display = 'none';
+    
+    // This will be implemented to call the API
+    console.log('Finding recipes for:', selectedIngredients);
+    
+    // Simulate API call
+    setTimeout(() => {
+        document.getElementById('loadingRecipes').style.display = 'none';
+        // Show results or no results based on API response
+        showRecipeResults([]);
+    }, 2000);
+}
+
+function showRecipeResults(recipes) {
+    const resultsDiv = document.getElementById('recipeResults');
+    const noResultsDiv = document.getElementById('noResults');
+    
+    if (recipes.length > 0) {
+        resultsDiv.style.display = 'block';
+        noResultsDiv.style.display = 'none';
+        
+        // Populate recipe results
+        resultsDiv.innerHTML = recipes.map(recipe => `
+            <div class="col-md-6 col-lg-4">
+                <div class="card quickplate-card h-100">
+                    <img src="${recipe.image_url || '/static/images/placeholder.jpg'}" class="card-img-top" alt="${recipe.title}">
+                    <div class="card-body">
+                        <h5 class="card-title">${recipe.title}</h5>
+                        <p class="card-text">${recipe.description}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="fas fa-clock me-1"></i>${recipe.cook_time} min
+                            </small>
+                            <a href="/recipes/${recipe.id}/" class="btn btn-primary btn-sm">View Recipe</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    } else {
+        resultsDiv.style.display = 'none';
+        noResultsDiv.style.display = 'block';
+    }
+}
+
+function resetForm() {
+    clearIngredients();
+    document.getElementById('recipeSuggestions').style.display = 'none';
+    document.getElementById('ingredientInput').focus();
+}
+</script>
+{% endblock %} 

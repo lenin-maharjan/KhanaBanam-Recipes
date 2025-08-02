@@ -1,0 +1,7 @@
+This directory is for static images used in the KhanaBanam application.
+
+Required images:
+- hero-image.jpg (referenced in index.html)
+- placeholder.jpg (referenced in recipe-display.js)
+
+You can add your own images here or update the references in the templates to use external URLs. 

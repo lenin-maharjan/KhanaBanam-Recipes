@@ -1,0 +1,1 @@
+# Core app for dashboard and home functionality 
